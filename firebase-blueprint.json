@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "RoutineTask": {
+      "title": "RoutineTask",
+      "description": "A planned daily routine task with separate planned vs actual timings, live timer state, recurrence, and completion status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Short task title (1-120 chars)." },
+        "description": { "type": "string", "description": "Optional task notes (0-500 chars)." },
+        "dateKey": { "type": "string", "description": "ISO local date key YYYY-MM-DD." },
+        "plannedStartMin": { "type": "integer", "description": "Planned start time in minutes from midnight (0-1439)." },
+        "plannedEndMin": { "type": "integer", "description": "Planned end time in minutes from midnight (1-1440)." },
+        "actualStartEpochMs": { "type": "integer", "description": "Actual start epoch ms, or 0 if not started." },
+        "actualEndEpochMs": { "type": "integer", "description": "Actual completion epoch ms, or 0 if incomplete." },
+        "estimatedMinutes": { "type": "integer", "description": "Estimated duration in minutes (1-1440)." },
+        "actualMinutes": { "type": "integer", "description": "Actual logged duration in minutes (0-2880)." },
+        "elapsedSeconds": { "type": "integer", "description": "Accumulated timer seconds (0-172800)." },
+        "timerRunningSinceMs": { "type": "integer", "description": "Epoch ms when live timer resumed, or 0 when paused." },
+        "category": {
+          "type": "string",
+          "enum": ["OFFICE", "LEARNING", "EXERCISE", "FAMILY", "PERSONAL", "HEALTH", "OTHER"],
+          "description": "Task category."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["HIGH", "MEDIUM", "LOW"],
+          "description": "Task priority level."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "IN_PROGRESS", "COMPLETED", "SKIPPED", "MISSED", "CANCELLED"],
+          "description": "Task completion status."
+        },
+        "recurrence": {
+          "type": "string",
+          "enum": ["NONE", "DAILY", "WEEKLY"],
+          "description": "Task recurrence rule."
+        },
+        "reminderMinutesBefore": { "type": "integer", "description": "Reminder offset in minutes before start (0-120)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "title", "description", "dateKey",
+        "plannedStartMin", "plannedEndMin",
+        "actualStartEpochMs", "actualEndEpochMs",
+        "estimatedMinutes", "actualMinutes",
+        "elapsedSeconds", "timerRunningSinceMs",
+        "category", "priority", "status", "recurrence",
+        "reminderMinutesBefore", "createdAt", "updatedAt"
+      ]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "A recurring personal habit or goal with weekly targets and streak tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Habit title (1-100 chars)." },
+        "category": {
+          "type": "string",
+          "enum": ["OFFICE", "LEARNING", "EXERCISE", "FAMILY", "PERSONAL", "HEALTH", "OTHER"],
+          "description": "Habit category."
+        },
+        "targetDaysPerWeek": { "type": "integer", "description": "Target completions per week (1-7)." },
+        "targetMinutesPerDay": { "type": "integer", "description": "Target minutes per session (1-240)." },
+        "currentStreak": { "type": "integer", "description": "Current consecutive streak count." },
+        "bestStreak": { "type": "integer", "description": "Best recorded streak count." },
+        "completedDateKeys": { "type": "array", "description": "Bounded list (max 180) of completed YYYY-MM-DD date keys." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "title", "category",
+        "targetDaysPerWeek", "targetMinutesPerDay",
+        "currentStreak", "bestStreak", "completedDateKeys",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "User-scoped planner settings and onboarding seed state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "User display name (0-80 chars)." },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily planned focus goal in minutes (60-960)." },
+        "workDayStartMin": { "type": "integer", "description": "Day timeline start in minutes from midnight (0-1380)." },
+        "workDayEndMin": { "type": "integer", "description": "Day timeline end in minutes from midnight (60-1440)." },
+        "remindersEnabled": { "type": "boolean", "description": "Whether reminders are enabled." },
+        "themeMode": {
+          "type": "string",
+          "enum": ["SYSTEM", "LIGHT", "DARK"],
+          "description": "UI theme mode preference."
+        },
+        "sampleSeeded": { "type": "boolean", "description": "Tracks whether initial demonstration data has been seeded once." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "displayName", "dailyGoalMinutes",
+        "workDayStartMin", "workDayEndMin",
+        "remindersEnabled", "themeMode", "sampleSeeded",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/RoutineTask" },
+      "description": "Per-user routine tasks and time tracking records."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "Per-user habits and streak tracking records."
+    },
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Per-user planner preferences document (docId = settings)."
+    }
+  }
+}
